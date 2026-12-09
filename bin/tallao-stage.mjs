@@ -220,10 +220,8 @@ async function record(command, scene, name, range, core, params) {
       await page.goto(new URL("render.html", origin).href);
       // a cold start compiles the player first; slow CI machines need more than the default 30 s
       await page.waitForFunction(() => window.__tallaoStage, null, { timeout: 120_000 }).catch((e) => {
-        throw new Error(`the recorder page did not start (${e.message.split("
-")[0]})${trouble.length ? `
-${trouble.slice(0, 8).map(plain).join("
-")}` : ""}`);
+        const why = trouble.slice(0, 8).map(plain);
+        throw new Error([`the recorder page did not start (${e.message.split("\n")[0]})`, ...why].join("\n"));
       });
       const problems = await page.evaluate(([s, b, a, p, c]) => window.__tallaoStage.load(s, b, a, p, c), [scene, base, actorsUrl, params, cssUrl]);
       if (problems.length) fail(problems.map((p) => `${p.path}: ${p.message}${p.hint ? ` (${p.hint})` : ""}`).join("\n"));
