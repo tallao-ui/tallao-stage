@@ -212,8 +212,19 @@ async function record(command, scene, name, range, core, params) {
         route.continue({ headers: { ...route.request().headers(), [TOKEN_HEADER]: token } }),
       );
       page.on("pageerror", (e) => console.error(`page error: ${plain(e.message)}`));
+      // kept for the message below: why the recorder page never became ready
+      const trouble = [];
+      page.on("requestfailed", (r) => trouble.push(`failed ${r.url()}: ${r.failure()?.errorText}`));
+      page.on("response", (r) => r.status() >= 400 && trouble.push(`${r.status()} ${r.url()}`));
+      page.on("console", (m) => m.type() === "error" && trouble.push(`console: ${m.text()}`));
       await page.goto(new URL("render.html", origin).href);
-      await page.waitForFunction(() => window.__tallaoStage);
+      // a cold start compiles the player first; slow CI machines need more than the default 30 s
+      await page.waitForFunction(() => window.__tallaoStage, null, { timeout: 120_000 }).catch((e) => {
+        throw new Error(`the recorder page did not start (${e.message.split("
+")[0]})${trouble.length ? `
+${trouble.slice(0, 8).map(plain).join("
+")}` : ""}`);
+      });
       const problems = await page.evaluate(([s, b, a, p, c]) => window.__tallaoStage.load(s, b, a, p, c), [scene, base, actorsUrl, params, cssUrl]);
       if (problems.length) fail(problems.map((p) => `${p.path}: ${p.message}${p.hint ? ` (${p.hint})` : ""}`).join("\n"));
       // screenshots straight from DevTools: the PNG comes back as base64, which is what the encoder
