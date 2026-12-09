@@ -1,0 +1,534 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tallao-ui/tallao-stage/schema/scene.v1.json",
+  "title": "tallao stage scene, version 1",
+  "description": "Actors on a stage and steps that move their props over time. `tallao-stage check` adds what a schema cannot say: ids that exist, steps that overlap, steps past the end.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "size",
+    "duration",
+    "actors",
+    "steps"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "size": {
+      "$ref": "#/$defs/size"
+    },
+    "duration": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 3600,
+      "description": "seconds"
+    },
+    "theme": {
+      "enum": [
+        "dark",
+        "light"
+      ]
+    },
+    "background": {
+      "type": "string",
+      "maxLength": 400,
+      "pattern": "^[#\\w\\s.,%()+\\-/]*$",
+      "description": "CSS colour or gradient of colours: rgb/hsl/oklch/oklab/lab/lch and linear/radial/conic gradients only; no url(), var() or ;"
+    },
+    "audio": {
+      "$ref": "#/$defs/audio"
+    },
+    "params": {
+      "type": "object",
+      "description": "Controls the reader can change; expressions read them by name.",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/param"
+      }
+    },
+    "values": {
+      "type": "object",
+      "description": "Numbers or texts worked out from params and the values above: \"latency\": \"20 + traffic * 0.4\".",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/expression"
+      }
+    },
+    "actors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/actor"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "captions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "until",
+          "text"
+        ],
+        "properties": {
+          "at": {
+            "$ref": "#/$defs/seconds"
+          },
+          "until": {
+            "$ref": "#/$defs/seconds"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "chapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "title"
+        ],
+        "properties": {
+          "at": {
+            "$ref": "#/$defs/seconds"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "quiz": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Questions shown under the player; answers stay in the browser.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "options",
+          "answer"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "answer": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Index of the right option, from 0."
+          },
+          "explain": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "see": {
+            "$ref": "#/$defs/seconds",
+            "description": "The moment that shows why."
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "object",
+      "description": "Other cuts of the scene, e.g. a 9:16 one: a size, start props per actor, and new timing or targets for steps with an id.",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][\\w-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "size"
+        ],
+        "properties": {
+          "size": {
+            "$ref": "#/$defs/size"
+          },
+          "audio": {
+            "$ref": "#/$defs/audio"
+          },
+          "actors": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/props"
+            }
+          },
+          "steps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "at": {
+                  "$ref": "#/$defs/seconds"
+                },
+                "dur": {
+                  "$ref": "#/$defs/seconds"
+                },
+                "to": {
+                  "$ref": "#/$defs/props"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3600
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][\\w-]*$"
+    },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "w",
+        "h"
+      ],
+      "properties": {
+        "w": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4096,
+          "multipleOf": 2
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4096,
+          "multipleOf": 2
+        }
+      }
+    },
+    "value": {
+      "oneOf": [
+        {
+          "type": [
+            "number",
+            "string",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "props": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/value"
+          },
+          {
+            "$ref": "#/$defs/computed"
+          }
+        ]
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "props"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "type": "string",
+          "description": "Built in: box, text, arrow, packet, code, terminal, image, path, table, icon, group, camera, three (three.js, optional peer). More with your own components.",
+          "examples": [
+            "box",
+            "text",
+            "arrow",
+            "packet",
+            "code",
+            "terminal",
+            "image",
+            "path",
+            "table",
+            "icon",
+            "group",
+            "camera",
+            "three"
+          ]
+        },
+        "parent": {
+          "$ref": "#/$defs/id",
+          "description": "id of a group declared earlier: x, y are inside it and move with it"
+        },
+        "props": {
+          "$ref": "#/$defs/props"
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor",
+        "to"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "at"
+          ]
+        },
+        {
+          "required": [
+            "after"
+          ]
+        }
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "at": {
+          "$ref": "#/$defs/seconds",
+          "description": "start in seconds; with `after`, seconds after that step ends"
+        },
+        "after": {
+          "$ref": "#/$defs/id"
+        },
+        "dur": {
+          "$ref": "#/$defs/seconds"
+        },
+        "ease": {
+          "enum": [
+            "linear",
+            "inQuad",
+            "outQuad",
+            "inOutQuad",
+            "inCubic",
+            "outCubic",
+            "inOutCubic",
+            "inOutSine",
+            "outBack"
+          ]
+        },
+        "actor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "minItems": 1
+            }
+          ]
+        },
+        "stagger": {
+          "$ref": "#/$defs/seconds",
+          "description": "with several actors: seconds between each one's start"
+        },
+        "when": {
+          "$ref": "#/$defs/expression",
+          "description": "The step plays only when this is true."
+        },
+        "repeat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "every"
+          ],
+          "description": "Starts the step again every `every` seconds (a number or an expression, at least 0.05) until `until` (default: the end).",
+          "properties": {
+            "every": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0.05
+                },
+                {
+                  "$ref": "#/$defs/computed"
+                }
+              ]
+            },
+            "until": {
+              "$ref": "#/$defs/seconds"
+            }
+          }
+        },
+        "to": {
+          "$ref": "#/$defs/props"
+        }
+      }
+    },
+    "expression": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Numbers, \"texts\", names, + - * / %, < <= > >= == !=, and or not, a ? b : c, round floor ceil abs min max clamp fixed."
+    },
+    "computed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "="
+      ],
+      "properties": {
+        "=": {
+          "$ref": "#/$defs/expression"
+        }
+      },
+      "description": "A prop whose value comes from an expression."
+    },
+    "param": {
+      "type": "object",
+      "required": [
+        "kind",
+        "default"
+      ],
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "range"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "type": "string",
+              "maxLength": 12
+            },
+            "default": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "min",
+            "max",
+            "default"
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "toggle"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "default": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "choice"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 12,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            },
+            "default": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "options",
+            "default"
+          ]
+        }
+      ]
+    },
+    "audio": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Voice-over: an audio file inside the scene folder (no ../ or /) or an https URL. Plays in step on the page; the recorder muxes it."
+    }
+  }
+}

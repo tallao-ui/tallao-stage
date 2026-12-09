@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- A HyperFrames composition with a tallao-stage scene as a clip that starts at second 2.
+     Render it with the HyperFrames CLI (npx hyperframes render); open it in a browser to preview.
+     The element registers window.__hf.buildReady and follows "hf-seek" on its own. -->
+<html lang="en">
+<head><meta charset="utf-8"><title>tallao stage · HyperFrames</title>
+<script type="module" src="../../dist/element/tallao-stage.js"></script>
+<style>body{margin:0;background:#0d0b14}#stage{position:relative;width:1920px;height:1080px}</style></head>
+<body>
+<div id="stage" data-composition-id="tallao-demo" data-start="0" data-duration="11" data-width="1920" data-height="1080">
+  <tallao-stage class="clip" data-start="2" data-duration="9" data-track-index="1"
+    src="../../scenes/layers-3d.json" hyperframes controls="false" transcript="false" quiz="false"
+    style="position:absolute;inset:0;display:block"></tallao-stage>
+</div>
+</body>
+</html>

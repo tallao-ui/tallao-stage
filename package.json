@@ -1,0 +1,122 @@
+{
+  "name": "tallao-stage",
+  "version": "0.1.0",
+  "description": "Scenes written as data that play in the browser, take readers' controls, and record to video frame by frame. 3D, Remotion and HyperFrames. Companion of the tallao UI kit",
+  "keywords": [
+    "svelte",
+    "svelte5",
+    "animation",
+    "explainer",
+    "video",
+    "webcodecs",
+    "tallao",
+    "three",
+    "3d",
+    "remotion",
+    "hyperframes",
+    "lesson"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tallao-ui/tallao-stage.git"
+  },
+  "homepage": "https://tallao-ui.github.io/tallao-stage/",
+  "bugs": "https://github.com/tallao-ui/tallao-stage/issues",
+  "author": "Victor Antinori Broce (https://github.com/vigogami)",
+  "type": "module",
+  "packageManager": "pnpm@10.29.2",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/lib/index.d.ts",
+      "svelte": "./dist/lib/index.js",
+      "default": "./dist/lib/index.js"
+    },
+    "./element": "./dist/element/tallao-stage.js",
+    "./schema": "./schema/scene.v1.json",
+    "./themes/*": "./themes/*",
+    "./remotion": {
+      "types": "./adapters/remotion.d.ts",
+      "default": "./adapters/remotion.js"
+    },
+    "./hyperframes": {
+      "types": "./dist/lib/adapters/hyperframes.d.ts",
+      "default": "./dist/lib/adapters/hyperframes.js"
+    }
+  },
+  "bin": {
+    "tallao-stage": "bin/tallao-stage.mjs",
+    "tallao-stage-mcp": "bin/tallao-stage-mcp.mjs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --config vite.element.config.js && node scripts/package.mjs",
+    "build:element": "vite build --config vite.element.config.js",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "node --test \"test/*.test.ts\"",
+    "scene:check": "node bin/tallao-stage.mjs check",
+    "render": "node bin/tallao-stage.mjs render",
+    "package": "node scripts/package.mjs",
+    "prepack": "pnpm build",
+    "test:render": "node scripts/test-render.mjs"
+  },
+  "dependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "mediabunny": "^1.66.5",
+    "playwright-core": "^1.50.0",
+    "svelte": "^5.57.1",
+    "vite": "^8.0.12"
+  },
+  "devDependencies": {
+    "@remotion/player": "4.0.549",
+    "@sveltejs/package": "^3.0.3",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/three": "^0.187.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "4.0.549",
+    "svelte-check": "^4.0.0",
+    "three": "^0.187.0",
+    "typescript": "^6.0.3"
+  },
+  "files": [
+    "src",
+    "adapters",
+    "bin",
+    "dist/lib",
+    "dist/element",
+    "themes",
+    "schema",
+    "llms.txt",
+    "skills",
+    "README.md",
+    "LICENSE",
+    "!src/site",
+    "!src/demo"
+  ],
+  "svelte": "./dist/lib/index.js",
+  "types": "./dist/lib/index.d.ts",
+  "peerDependencies": {
+    "react": ">=18",
+    "remotion": ">=4.0.0",
+    "svelte": "^5.29.0",
+    "three": ">=0.160.0"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    },
+    "remotion": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  }
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>tallao stage · Remotion</title>
+<style>body{margin:0;background:#0d0b14;color:#f6f2ff;font:16px system-ui;padding:24px}#app{max-width:960px}</style></head>
+<body>
+<p>A tallao-stage scene inside a Remotion composition, played by @remotion/player.</p>
+<div id="app"></div>
+<script type="module">
+  // No JSX, so this runs without a React plugin.
+  import { createElement as h, createRef } from "react";
+  import { createRoot } from "react-dom/client";
+  import { Player } from "@remotion/player";
+  import { TallaoStage, stageMetadata } from "../../adapters/remotion.js";
+  import scene from "../../scenes/layers-3d.json";
+
+  const meta = stageMetadata(scene, 30);
+  const player = createRef();
+  window.__player = player;
+  createRoot(document.getElementById("app")).render(
+    h(Player, {
+      ref: player,
+      component: TallaoStage,
+      inputProps: { scene },
+      durationInFrames: meta.durationInFrames,
+      fps: meta.fps,
+      compositionWidth: meta.width,
+      compositionHeight: meta.height,
+      controls: true,
+      style: { width: "100%" },
+    }),
+  );
+</script>
+</body>
+</html>

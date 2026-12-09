@@ -1,0 +1,448 @@
+{
+  "$schema": "../schema/scene.v1.json",
+  "version": 1,
+  "title": "What a cache does to your database (example)",
+  "size": {
+    "w": 1920,
+    "h": 1080
+  },
+  "duration": 10,
+  "params": {
+    "traffic": {
+      "kind": "range",
+      "label": "Traffic",
+      "min": 10,
+      "max": 1000,
+      "step": 10,
+      "unit": "req/s",
+      "default": 200
+    },
+    "cache": {
+      "kind": "toggle",
+      "label": "Cache",
+      "default": false
+    },
+    "hitRate": {
+      "kind": "range",
+      "label": "Cache hit rate",
+      "min": 0,
+      "max": 95,
+      "step": 5,
+      "unit": "%",
+      "default": 80
+    }
+  },
+  "values": {
+    "hit": "cache ? hitRate / 100 : 0",
+    "dbLoad": "round(traffic * (1 - hit))",
+    "dbMs": "20 + dbLoad * 0.08",
+    "latency": "round(hit * 2 + (1 - hit) * dbMs)",
+    "busy": "dbLoad > 600"
+  },
+  "actors": [
+    {
+      "id": "title",
+      "type": "text",
+      "props": {
+        "x": 120,
+        "y": 110,
+        "text": "What a cache does to your database",
+        "size": 60,
+        "weight": 700,
+        "opacity": 0
+      }
+    },
+    {
+      "id": "sub",
+      "type": "text",
+      "props": {
+        "x": 120,
+        "y": 196,
+        "text": "Move the controls: the database load and the response time follow",
+        "size": 32,
+        "weight": 400,
+        "color": "dim",
+        "opacity": 0
+      }
+    },
+    {
+      "id": "a1",
+      "type": "arrow",
+      "props": {
+        "from": [
+          480,
+          510
+        ],
+        "to": [
+          760,
+          510
+        ],
+        "progress": 0
+      }
+    },
+    {
+      "id": "a2",
+      "type": "arrow",
+      "props": {
+        "from": [
+          1120,
+          510
+        ],
+        "to": [
+          1400,
+          510
+        ],
+        "progress": 0
+      }
+    },
+    {
+      "id": "client",
+      "type": "box",
+      "props": {
+        "x": 120,
+        "y": 420,
+        "w": 360,
+        "h": 180,
+        "label": "App",
+        "sub": {
+          "=": "traffic + ' req/s'"
+        },
+        "opacity": 0,
+        "scale": 0.9,
+        "highlight": 0
+      }
+    },
+    {
+      "id": "cacheBox",
+      "type": "box",
+      "props": {
+        "x": 760,
+        "y": 420,
+        "w": 360,
+        "h": 180,
+        "label": "Cache",
+        "sub": {
+          "=": "cache ? hitRate + '% answered here' : 'off'"
+        },
+        "tone": "ok",
+        "opacity": 0,
+        "scale": 0.9,
+        "highlight": 0
+      }
+    },
+    {
+      "id": "db",
+      "type": "box",
+      "props": {
+        "x": 1400,
+        "y": 420,
+        "w": 360,
+        "h": 180,
+        "label": "Database",
+        "sub": {
+          "=": "dbLoad + ' req/s'"
+        },
+        "tone": {
+          "=": "busy ? 'danger' : 'accent'"
+        },
+        "opacity": 0,
+        "scale": 0.9,
+        "highlight": {
+          "=": "busy ? 1 : 0"
+        }
+      }
+    },
+    {
+      "id": "packet",
+      "type": "packet",
+      "props": {
+        "x": 300,
+        "y": 372,
+        "label": "GET /items",
+        "tone": "accent",
+        "opacity": 0
+      }
+    },
+    {
+      "id": "latency",
+      "type": "text",
+      "props": {
+        "x": 120,
+        "y": 760,
+        "text": {
+          "=": "'Response time  ' + latency + ' ms'"
+        },
+        "size": 44,
+        "weight": 600,
+        "font": "mono",
+        "opacity": 0
+      }
+    },
+    {
+      "id": "bar",
+      "type": "box",
+      "props": {
+        "x": 120,
+        "y": 840,
+        "w": {
+          "=": "max(12, latency * 14)"
+        },
+        "h": 28,
+        "label": "",
+        "radius": 14,
+        "fill": {
+          "=": "busy ? 'danger' : 'accent'"
+        },
+        "opacity": 0
+      }
+    },
+    {
+      "id": "warn",
+      "type": "text",
+      "props": {
+        "x": 1400,
+        "y": 640,
+        "text": "Too much load: queries queue up",
+        "size": 30,
+        "weight": 500,
+        "color": "danger",
+        "width": 420,
+        "opacity": {
+          "=": "busy ? 1 : 0"
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "titleIn",
+      "at": 0,
+      "dur": 0.6,
+      "ease": "outCubic",
+      "actor": "title",
+      "to": {
+        "opacity": 1,
+        "y": 90
+      }
+    },
+    {
+      "at": 0.3,
+      "dur": 0.6,
+      "ease": "outCubic",
+      "actor": "sub",
+      "to": {
+        "opacity": 1,
+        "y": 176
+      }
+    },
+    {
+      "at": 0.6,
+      "dur": 0.5,
+      "ease": "outBack",
+      "actor": [
+        "client",
+        "db"
+      ],
+      "stagger": 0.4,
+      "to": {
+        "opacity": 1,
+        "scale": 1
+      }
+    },
+    {
+      "at": 0.8,
+      "dur": 0.5,
+      "ease": "outBack",
+      "actor": "cacheBox",
+      "to": {
+        "opacity": {
+          "=": "cache ? 1 : 0.4"
+        },
+        "scale": 1
+      }
+    },
+    {
+      "at": 1,
+      "dur": 0.5,
+      "actor": [
+        "latency",
+        "bar"
+      ],
+      "stagger": 0.1,
+      "to": {
+        "opacity": 1
+      }
+    },
+    {
+      "at": 3,
+      "dur": 0.2,
+      "actor": "packet",
+      "to": {
+        "opacity": 1
+      }
+    },
+    {
+      "at": 3,
+      "dur": 0.4,
+      "actor": "a1",
+      "to": {
+        "progress": 1
+      }
+    },
+    {
+      "at": 3.2,
+      "dur": 0.6,
+      "actor": "packet",
+      "to": {
+        "x": 940
+      }
+    },
+    {
+      "at": 3.8,
+      "dur": 0.3,
+      "actor": "cacheBox",
+      "when": "cache",
+      "to": {
+        "highlight": 1
+      }
+    },
+    {
+      "at": 3.9,
+      "actor": "packet",
+      "when": "cache",
+      "to": {
+        "label": "from the cache",
+        "tone": "ok"
+      }
+    },
+    {
+      "at": 4.1,
+      "dur": 0.6,
+      "actor": "packet",
+      "when": "cache",
+      "to": {
+        "x": 300
+      }
+    },
+    {
+      "at": 4.7,
+      "dur": 0.3,
+      "actor": "cacheBox",
+      "when": "cache",
+      "to": {
+        "highlight": 0
+      }
+    },
+    {
+      "at": 3.8,
+      "dur": 0.4,
+      "actor": "a2",
+      "when": "not cache",
+      "to": {
+        "progress": 1
+      }
+    },
+    {
+      "at": 3.9,
+      "dur": 0.6,
+      "actor": "packet",
+      "when": "not cache",
+      "to": {
+        "x": 1580
+      }
+    },
+    {
+      "at": 4.5,
+      "dur": 0.3,
+      "actor": "db",
+      "when": "not cache",
+      "to": {
+        "highlight": 1
+      }
+    },
+    {
+      "at": 4.8,
+      "actor": "packet",
+      "when": "not cache",
+      "to": {
+        "label": {
+          "=": "busy ? 'slow answer' : 'rows'"
+        },
+        "tone": {
+          "=": "busy ? 'danger' : 'ok'"
+        }
+      }
+    },
+    {
+      "at": 4.9,
+      "dur": 1,
+      "actor": "packet",
+      "when": "not cache",
+      "to": {
+        "x": 300
+      }
+    },
+    {
+      "at": 5.2,
+      "dur": 0.3,
+      "actor": "db",
+      "when": "not cache",
+      "to": {
+        "highlight": {
+          "=": "busy ? 1 : 0"
+        }
+      }
+    },
+    {
+      "at": 6.6,
+      "dur": 0.3,
+      "actor": "client",
+      "to": {
+        "highlight": 1
+      }
+    }
+  ],
+  "captions": [
+    {
+      "at": 0,
+      "until": 3,
+      "text": "Every request your app sends can reach the database."
+    },
+    {
+      "at": 3,
+      "until": 6.6,
+      "text": "With a cache, most of them are answered before they get there."
+    },
+    {
+      "at": 6.6,
+      "until": 10,
+      "text": "Less load on the database, and a faster answer."
+    }
+  ],
+  "audio": "cache-params.voice.wav",
+  "quiz": [
+    {
+      "question": "The cache is on with an 80% hit rate and the app sends 1000 requests per second. How many reach the database?",
+      "options": [
+        "1000",
+        "800",
+        "200",
+        "0"
+      ],
+      "answer": 2,
+      "explain": "Only the misses go on: 20% of 1000 is 200 per second.",
+      "see": 3.2
+    },
+    {
+      "question": "Why does the response get faster with the cache on?",
+      "options": [
+        "The database runs faster",
+        "Most answers come from the cache, close to the app",
+        "The app sends fewer requests"
+      ],
+      "answer": 1,
+      "explain": "The app sends the same traffic; most of it is answered before it reaches the database.",
+      "see": 4.1
+    }
+  ]
+}

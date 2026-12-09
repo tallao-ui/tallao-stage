@@ -1,0 +1,30 @@
+{
+  "$schema": "../schema/scene.v1.json",
+  "version": 1,
+  "title": "Requests reaching a table",
+  "size": { "w": 1920, "h": 1080 },
+  "duration": 8,
+  "params": {
+    "rate": { "kind": "range", "label": "Requests per second", "min": 1, "max": 8, "step": 1, "default": 2, "unit": "req/s" }
+  },
+  "actors": [
+    { "id": "app", "type": "group", "props": { "x": 200, "y": 380, "opacity": 0 } },
+    { "id": "appBox", "type": "box", "parent": "app", "props": { "x": 0, "y": 0, "w": 300, "h": 200, "label": "App" } },
+    { "id": "appIcon", "type": "icon", "parent": "app", "props": { "name": "user", "x": 150, "y": -70, "size": 72, "tone": "dim" } },
+    { "id": "route", "type": "path", "props": { "d": "M 500 480 C 720 300, 900 660, 1100 480", "progress": 0, "tone": "line", "dashed": true } },
+    { "id": "req", "type": "packet", "props": { "x": 500, "y": 480, "opacity": 0, "label": "GET" } },
+    { "id": "rows", "type": "table", "props": { "x": 1120, "y": 330, "w": 620, "columns": ["id", "owner", "title"], "rows": ["1|ana|Draft", "2|ben|Notes", "3|ana|Plan"], "reveal": 0, "highlight": -1 } }
+  ],
+  "steps": [
+    { "at": 0, "dur": 0.6, "actor": "app", "to": { "opacity": 1 } },
+    { "at": 0.6, "dur": 1, "actor": "route", "to": { "progress": 1 } },
+    { "at": 1.2, "dur": 1.2, "actor": "rows", "to": { "reveal": 3 } },
+    { "at": 2.6, "dur": 0.8, "ease": "inOutCubic", "actor": "req", "to": { "x": 1100, "opacity": 1 }, "repeat": { "every": { "=": "1 / rate" }, "until": 7.2 } },
+    { "at": 3, "dur": 0.3, "actor": "rows", "to": { "highlight": 2 } },
+    { "at": 5, "dur": 0.6, "actor": "app", "to": { "y": 340 } }
+  ],
+  "captions": [
+    { "at": 0, "until": 2.6, "text": "An app, a route and a table." },
+    { "at": 2.6, "until": 8, "text": "Requests keep arriving at the rate you set." }
+  ]
+}

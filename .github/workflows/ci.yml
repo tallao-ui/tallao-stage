@@ -1,0 +1,49 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      # The version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm pack --dry-run
+      # Records the example with the runner's own browser (Chrome on Ubuntu, Edge on Windows).
+      - run: node bin/tallao-stage.mjs render scenes/request-rls.json --to 3 --workers 2 --captions --json
+      - run: node bin/tallao-stage.mjs render scenes/request-rls.json --variant portrait --to 3 --json
+      # Pixel tests against test/pixels/<platform> (each system smooths fonts its own way).
+      # Every frame and diff is uploaded, so a failure can be looked at and a new platform reviewed.
+      - run: pnpm test:render
+        env:
+          TALLAO_STAGE_PIXELS_OUT: pixels-out
+          TALLAO_STAGE_PIXELS_NEW: allow
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pixels-${{ matrix.os }}
+          path: pixels-out/
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: example-video
+          path: out/
+          retention-days: 7

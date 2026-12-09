@@ -1,0 +1,40 @@
+/* Kitsuden's look for tallao stage: the landing's colours (kitsuden/site) and its typeface, Geist
+   with Geist Mono (fonts.md: Kitsuden landing and admin). Load it on the page that shows the lesson,
+   and pass it to the recorder so the video matches: tallao-stage render scene.json --css themes/kitsuden.css
+   The stage keeps its own dark/light switch: [data-theme="light"] is the scene's light theme. */
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --stage-font: "Geist", system-ui, sans-serif;
+  --stage-mono: "Geist Mono", ui-monospace, monospace;
+  --stage-bg: #0a0910;
+  --stage-surface: #13111b;
+  --stage-line: #2c2838;
+  --stage-ink: #f4f2f8;
+  --stage-dim: #a39fb4;
+  --stage-accent: #a99bff;
+  --stage-on-accent: #0a0910;
+  --stage-ok: #3ddc97;
+  --stage-danger: #ff6b85;
+}
+[data-theme="light"] {
+  --stage-bg: #f6f5fb;
+  --stage-surface: #ffffff;
+  --stage-line: #d5d0e6;
+  --stage-ink: #14121c;
+  --stage-dim: #4d4860;
+  --stage-accent: #4a35c9;
+  --stage-on-accent: #ffffff;
+  --stage-ok: #087443;
+  --stage-danger: #b3123f;
+}

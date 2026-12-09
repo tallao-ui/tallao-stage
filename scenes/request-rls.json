@@ -1,0 +1,109 @@
+{
+  "$schema": "../schema/scene.v1.json",
+  "version": 1,
+  "title": "How a request reaches your data (example)",
+  "size": { "w": 1920, "h": 1080 },
+  "duration": 12,
+  "actors": [
+    { "id": "camera", "type": "camera", "props": { "x": 960, "y": 540, "zoom": 1 } },
+
+    { "id": "title", "type": "text", "props": { "x": 120, "y": 110, "text": "How a request reaches your data", "size": 60, "weight": 700, "opacity": 0 } },
+    { "id": "sub", "type": "text", "props": { "x": 120, "y": 196, "text": "The database checks the row policy before it answers", "size": 32, "weight": 400, "color": "dim", "opacity": 0 } },
+
+    { "id": "a1", "type": "arrow", "props": { "from": [420, 510], "to": [560, 510], "progress": 0 } },
+    { "id": "a2", "type": "arrow", "props": { "from": [860, 510], "to": [1000, 510], "progress": 0 } },
+    { "id": "a3", "type": "arrow", "props": { "from": [1300, 510], "to": [1440, 510], "progress": 0 } },
+
+    { "id": "client", "type": "box", "props": { "x": 120, "y": 420, "w": 300, "h": 180, "label": "Agent", "sub": "API token", "opacity": 0, "scale": 0.9, "highlight": 0 } },
+    { "id": "api", "type": "box", "props": { "x": 560, "y": 420, "w": 300, "h": 180, "label": "API", "sub": "route + scope", "opacity": 0, "scale": 0.9, "highlight": 0 } },
+    { "id": "rls", "type": "box", "props": { "x": 1000, "y": 420, "w": 300, "h": 180, "label": "Row policy", "sub": "tenant = current", "opacity": 0, "scale": 0.9, "highlight": 0 } },
+    { "id": "db", "type": "box", "props": { "x": 1440, "y": 420, "w": 300, "h": 180, "label": "Postgres", "sub": "items", "opacity": 0, "scale": 0.9, "highlight": 0 } },
+
+    { "id": "code", "type": "code", "props": {
+      "x": 560, "y": 730, "w": 1180, "title": "policy.sql", "opacity": 0, "highlight": 0, "reveal": 0,
+      "lines": [
+        "create policy tenant_isolation on items",
+        "  using (tenant_id = current_setting('app.tenant')::uuid);",
+        "-- rows of other tenants never leave Postgres"
+      ]
+    } },
+
+    { "id": "packet", "type": "packet", "props": { "x": 270, "y": 372, "label": "GET /items", "tone": "accent", "opacity": 0 } }
+  ],
+  "steps": [
+    { "id": "titleIn", "at": 0, "dur": 0.7, "ease": "outCubic", "actor": "title", "to": { "opacity": 1, "y": 90 } },
+    { "id": "subIn", "at": 0.35, "dur": 0.7, "ease": "outCubic", "actor": "sub", "to": { "opacity": 1, "y": 176 } },
+    { "id": "boxesIn", "at": 0.8, "dur": 0.5, "ease": "outBack", "actor": ["client", "api", "rls", "db"], "stagger": 0.2, "to": { "opacity": 1, "scale": 1 } },
+
+    { "at": 2.0, "dur": 0.2, "actor": "packet", "to": { "opacity": 1 } },
+    { "at": 2.0, "dur": 0.5, "actor": "a1", "to": { "progress": 1 } },
+    { "id": "toApi", "at": 2.2, "dur": 0.7, "actor": "packet", "to": { "x": 710 } },
+    { "at": 2.9, "dur": 0.3, "actor": "api", "to": { "highlight": 1 } },
+    { "at": 3.6, "dur": 0.3, "actor": "api", "to": { "highlight": 0 } },
+
+    { "at": 3.3, "dur": 0.5, "actor": "a2", "to": { "progress": 1 } },
+    { "id": "toRls", "at": 3.6, "dur": 0.7, "actor": "packet", "to": { "x": 1150 } },
+    { "id": "camIn", "at": 4.3, "dur": 0.8, "actor": "camera", "to": { "x": 1220, "y": 660, "zoom": 1.25 } },
+    { "at": 4.3, "dur": 0.3, "actor": "rls", "to": { "highlight": 1 } },
+    { "id": "codeIn", "at": 4.3, "dur": 0.5, "ease": "outCubic", "actor": "code", "to": { "opacity": 1, "y": 700 } },
+    { "at": 4.5, "dur": 1.2, "ease": "linear", "actor": "code", "to": { "reveal": 1 } },
+    { "at": 4.8, "dur": 0.4, "actor": "code", "to": { "highlight": 1 } },
+    { "at": 5.5, "dur": 0.4, "actor": "code", "to": { "highlight": 2 } },
+    { "id": "camOut", "at": 6.3, "dur": 0.8, "actor": "camera", "to": { "x": 960, "y": 540, "zoom": 1 } },
+    { "at": 6.4, "dur": 0.3, "actor": "rls", "to": { "highlight": 0 } },
+
+    { "at": 6.4, "dur": 0.5, "actor": "a3", "to": { "progress": 1 } },
+    { "id": "toDb", "at": 6.6, "dur": 0.7, "actor": "packet", "to": { "x": 1590 } },
+    { "at": 7.3, "dur": 0.3, "actor": "db", "to": { "highlight": 1 } },
+    { "at": 7.7, "actor": "packet", "to": { "label": "3 rows", "tone": "ok" } },
+    { "at": 7.8, "dur": 0.3, "actor": "db", "to": { "highlight": 0 } },
+
+    { "id": "back", "at": 8.0, "dur": 1.4, "actor": "packet", "to": { "x": 270 } },
+    { "at": 9.4, "dur": 0.3, "actor": "client", "to": { "highlight": 1 } },
+    { "at": 9.4, "actor": "client", "to": { "tone": "ok", "sub": "3 rows, its own" } },
+    { "at": 9.4, "dur": 0.3, "actor": "packet", "to": { "opacity": 0 } },
+    { "at": 9.9, "dur": 0.4, "actor": "code", "to": { "highlight": 3 } }
+  ],
+  "captions": [
+    { "at": 0, "until": 2, "text": "An agent asks for items with its API token." },
+    { "at": 2, "until": 3.6, "text": "The API checks the route and what the token may do." },
+    { "at": 3.6, "until": 6.4, "text": "Postgres applies the row policy for the token's tenant." },
+    { "at": 6.4, "until": 8, "text": "Only that tenant's rows match." },
+    { "at": 8, "until": 12, "text": "The agent gets 3 rows. The rest never left the database." }
+  ],
+  "chapters": [
+    { "at": 0, "title": "The request" },
+    { "at": 3.6, "title": "The row policy" },
+    { "at": 8, "title": "The answer" }
+  ],
+  "variants": {
+    "portrait": {
+      "size": { "w": 1080, "h": 1920 },
+      "actors": {
+        "camera": { "x": 540, "y": 960 },
+        "title": { "x": 120, "y": 180, "size": 72, "width": 840 },
+        "sub": { "x": 120, "y": 380, "size": 36, "width": 840 },
+        "a1": { "from": [540, 700], "to": [540, 800] },
+        "a2": { "from": [540, 980], "to": [540, 1080] },
+        "a3": { "from": [540, 1260], "to": [540, 1360] },
+        "client": { "x": 240, "y": 520, "w": 600 },
+        "api": { "x": 240, "y": 800, "w": 600 },
+        "rls": { "x": 240, "y": 1080, "w": 600 },
+        "db": { "x": 240, "y": 1360, "w": 600 },
+        "code": { "x": 60, "y": 1660, "w": 960, "size": 22 },
+        "packet": { "x": 920, "y": 610 }
+      },
+      "steps": {
+        "titleIn": { "to": { "y": 160 } },
+        "subIn": { "to": { "y": 360 } },
+        "toApi": { "to": { "x": 920, "y": 890 } },
+        "toRls": { "to": { "x": 920, "y": 1170 } },
+        "camIn": { "to": { "x": 540, "y": 960, "zoom": 1 } },
+        "camOut": { "to": { "x": 540, "y": 960, "zoom": 1 } },
+        "codeIn": { "to": { "y": 1630 } },
+        "toDb": { "to": { "x": 920, "y": 1450 } },
+        "back": { "to": { "x": 920, "y": 610 } }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tallao stage · element</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 32px clamp(16px, 4vw, 64px);
+        background: #faf9fc;
+        color: #1b1726;
+        font: 16px/1.6 system-ui, sans-serif;
+      }
+      article {
+        max-width: 760px;
+        margin: 0 auto;
+        display: grid;
+        gap: 20px;
+      }
+      .reel {
+        max-width: 320px;
+      }
+    </style>
+  </head>
+  <body>
+    <article>
+      <h1>&lt;tallao-stage&gt; in a plain page</h1>
+      <p>The same scene, fetched by URL, as it would sit in a docs page:</p>
+      <tallao-stage id="by-src" src="/scenes/request-rls.json" start="5.2"></tallao-stage>
+      <p>Its portrait cut, as a Reel would show it:</p>
+      <tallao-stage id="portrait" class="reel" src="/scenes/request-rls.json" variant="portrait" start="9.2" transcript="false"></tallao-stage>
+      <p>A scene inline in the page, light theme:</p>
+      <tallao-stage id="inline">
+        <script type="application/json">
+          {
+            "version": 1, "size": { "w": 1280, "h": 720 }, "duration": 4, "theme": "light",
+            "actors": [
+              { "id": "t", "type": "terminal", "props": { "x": 140, "y": 160, "w": 1000, "title": "terminal", "reveal": 0, "lines": ["$ tallao-stage render intro.json --workers 3", "intro: 100% (360/360 frames)", "wrote out/intro.mp4 · 1920x1080 · avc"] } }
+            ],
+            "steps": [{ "at": 0.3, "dur": 3, "ease": "linear", "actor": "t", "to": { "reveal": 1 } }],
+            "captions": [{ "at": 0, "until": 4, "text": "Recording a scene is one command." }]
+          }
+        </script>
+      </tallao-stage>
+      <p>A broken scene shows its first problem:</p>
+      <tallao-stage id="broken">
+        <script type="application/json">{ "version": 1, "size": { "w": 100, "h": 100 }, "duration": 1, "actors": [], "steps": [{ "at": 0, "actor": "ghost", "to": {} }] }</script>
+      </tallao-stage>
+    </article>
+    <script type="module" src="/src/element.svelte.ts"></script>
+  </body>
+</html>

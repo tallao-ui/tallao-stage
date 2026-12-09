@@ -1,0 +1,37 @@
+{
+  "$schema": "../schema/scene.v1.json",
+  "version": 1,
+  "title": "How tallao stage works",
+  "size": { "w": 1920, "h": 1080 },
+  "duration": 12,
+  "chapters": [
+    { "at": 0, "title": "A lesson is a file" },
+    { "at": 3, "title": "Time is the only input" },
+    { "at": 6, "title": "Actors draw props" },
+    { "at": 9, "title": "One scene, every output" }
+  ],
+  "actors": [
+    { "id": "view", "type": "three", "props": {
+      "x": 420, "w": 1300,
+      "layers": ["scene.json", "evaluate(scene, t)", "Stage + actors", "Player · MP4 · lesson"],
+      "explode": 0, "highlight": 0, "yaw": -50, "pitch": 14, "distance": 21,
+      "dots": 9000, "dotSpread": 12, "target": [0, -0.4, 0]
+    } }
+  ],
+  "steps": [
+    { "at": 0, "dur": 3, "ease": "inOutSine", "actor": "view", "to": { "yaw": -30, "pitch": 20, "explode": 0.25 } },
+    { "at": 3, "dur": 0.01, "actor": "view", "to": { "highlight": 1 } },
+    { "at": 3.01, "dur": 2.99, "ease": "inOutSine", "actor": "view", "to": { "explode": 1, "yaw": -5, "pitch": 24, "target": [0, 0, 0] } },
+    { "at": 6, "dur": 0.01, "actor": "view", "to": { "highlight": 2 } },
+    { "at": 6.01, "dur": 2.99, "ease": "inOutSine", "actor": "view", "to": { "yaw": 25, "distance": 18, "target": [0, 0.6, 0] } },
+    { "at": 9, "dur": 0.01, "actor": "view", "to": { "highlight": 3 } },
+    { "at": 9.01, "dur": 2.99, "ease": "inOutSine", "actor": "view", "to": { "yaw": 55, "pitch": 34, "distance": 24, "target": [0, 0.3, 0] } }
+  ],
+  "variants": {
+    "portrait": {
+      "size": { "w": 1080, "h": 1920 },
+      "actors": { "view": { "x": -230, "y": 40, "w": 1080, "h": 1080, "distance": 30 } },
+      "steps": {}
+    }
+  }
+}

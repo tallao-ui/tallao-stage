@@ -1,0 +1,64 @@
+# tallao stage
+
+> Scenes written as JSON that play in the browser (Svelte 5 player, <tallao-stage> element) and record to MP4 frame by frame. A scene is actors with props and steps that move those props over time. Everything is computed from (scene, time), never from a clock.
+
+## Loop for writing a scene
+
+1. Write the scene JSON (format below). Start from scenes/request-rls.json.
+2. `tallao-stage check scene.json --json` → `{"ok":true}` or `{"ok":false,"problems":[{"path","message","hint"?}]}`. Fix every problem by its path; `hint` names the closest real id, key, type or ease.
+3. Look at moments: `tallao-stage frame scene.json --at 4.2 --out f.png` (add `--variant <name>`, `--param name=value`). Open the PNG.
+4. Record: `tallao-stage render scene.json [--variant portrait] [--audio voice.wav] [--captions] [--workers 3]`.
+
+Never invent actor types, props or keys: unknown keys are errors.
+
+Without a shell: the MCP server `tallao-stage-mcp` (stdio) has check_scene, format_reference and render_frame (returns the PNG).
+
+## Format (version 1)
+
+- `version`: 1. `size`: { w, h } even integers ≤ 4096 (1920x1080, 1080x1920). `duration`: seconds.
+- `audio`: optional voice-over, a file inside the scene's folder (no ../ or leading /) or https; the player plays it in sync and `render` muxes it (or `--audio`, `--no-audio`). Variants may set their own `audio`.
+- `theme`: "dark" | "light". `title`, `background` optional. `background` is a colour or a gradient of colours (rgb/hsl/oklch/oklab/lab/lch, linear/radial/conic-gradient); url(), var() and `;` are refused. Variant names follow the id pattern.
+- `version`: newer than the package is refused ("update the package"); older versions migrate on load (src/core/migrate.ts).
+- `actors`: [{ id, type, parent?, props }]. id: letter then letters/digits/_/-. `parent`: id of a `group` declared earlier; x, y are then inside the group.
+- `steps`: [{ id?, at | after, dur?, ease?, actor (id or list), stagger?, to }]
+  - `at`: start second. With `after: "<step id>"`, `at` is the delay after that step ends (stagger included).
+  - `stagger`: with a list of actors, seconds between their starts.
+  - `ease`: linear, inQuad, outQuad, inOutQuad, inCubic, outCubic, inOutCubic (default), inOutSine, outBack.
+  - Numbers, same-length number lists and #rrggbb colours interpolate; text/booleans switch at `at`.
+  - Two steps must not change the same prop of the same actor at overlapping times.
+  - `repeat: { every: seconds (>= 0.05) or { "=": "expr" }, until?: seconds }`: the step restarts every `every` s until `until` (default the end), each time from the props before it. It occupies its props from `at` to its last restart's end.
+- `captions`: [{ at, until, text }]. `chapters`: [{ at, title }].
+- `quiz`: up to 20 of { question, options: [2-6 texts], answer: index from 0, explain?, see?: seconds }. Shown under the player; `see` adds "See why at m:ss".
+- `variants`: { name: { size, actors?: { id: props }, steps?: { stepId: { at?, dur?, to? } } } } — e.g. a 9:16 cut.
+- `params`: { name: { kind: "range", label?, min, max, step?, unit?, default } | { kind: "toggle", label?, default: bool } | { kind: "choice", label?, options: [2-12 texts], default } }. Names: letter then letters/digits/_.
+- `values`: { name: "expression" }, worked out in order; each reads params and the values above it.
+- Any prop (in actors, steps' `to`, variants) may be `{ "=": "expression" }`. A step may have `when: "expression"`: it plays only when true. Steps with `when` may overlap.
+- Expressions: numbers, 'text' or "text", names, + - * / % (+ joins text), < <= > >= == !=, and or not, a ? b : c, ( ), round floor ceil abs min max clamp(x,lo,hi) fixed(x,decimals). No dots, brackets or other functions. Unknown names are errors. Example: scenes/cache-params.json.
+
+## Actors (x, y in stage pixels, top-left unless noted)
+
+- box: x y w h label sub tone opacity scale highlight(0..1) radius fill(tone or colour: a solid box, e.g. a bar)
+- text: x y text size weight align(left|center|right) color width opacity reveal(0..1) font(sans|mono)
+- arrow: from[x,y] to[x,y] progress(0..1) dashed tone label opacity
+- packet: x y (centre) r label tone opacity
+- code: x y w title lines[] size highlight(1-based line, fractions slide, 0 hides) reveal opacity
+- terminal: x y w h title lines[] ("$ " = command) size reveal opacity scale
+- image: x y w h src(https, data:image, or a path inside the scene's folder; `/x` and `../` are refused) alt fit(cover|contain) radius opacity scale
+- path: d (SVG path data: commands and numbers only) progress(0..1) tone width dashed opacity
+- table: x y w columns[] rows[] ("cell|cell|cell") reveal(rows shown; fractions fade in) highlight(row index from 0, -1 none) tone opacity
+- icon: name x y (centre) size(px, 72) tone opacity label. Names: check, x, plus, minus, chevron-left, chevron-right, chevron-up, chevron-down, arrow-left, arrow-right, search, menu, home, user, trash, edit, copy, download, upload, calendar, clock, info, alert, external, eye, filter, settings, link, bot, file, terminal, sparkle, database, image, globe, shield, text, refresh, message, hash, coin, branch, chip, slash, pill, form, bolt, play, sun, moon, more
+- group (draws nothing): x y scale rotate opacity; children set "parent". Example: scenes/stream-table.json
+- camera (one at most, draws nothing, never in a group): x y (centre of view) zoom
+- three (three.js, optional peer, lazy): x y w h yaw pitch(degrees) distance fov target[x,y,z] layers[] (labelled slabs, bottom to top) explode(0..1) highlight(1-based layer, 0 none) tone dots(seeded points, ≤200000) dotSpread dotTone grid(bool) src(glTF/GLB, same rules as image) wireframe opacity. Example: scenes/layers-3d.json
+
+tone/color: accent, ok, danger, ink, dim, line, or a CSS colour.
+
+## Embedding
+
+- Remotion: `import { TallaoStage, stageMetadata } from "tallao-stage/remotion"`; `<Composition component={TallaoStage} defaultProps={{ scene }} {...stageMetadata(scene, 30)} />` (Remotion has its own license).
+- HyperFrames: `<tallao-stage class="clip" data-start="2" src="…" hyperframes>` inside a `data-composition-id` element; it seeks on hf-seek and registers __hf.buildReady.
+- Element API: `el.scene = {…}`, `await el.ready`, `await el.seek(t)`, `el.duration`, attribute `time`.
+
+- Svelte: `import { Player } from "tallao-stage"; <Player {scene} />` (props: scene, autoplay, loop, controls, transcript, time, params, actors, base, quiz, progressKey, deeplink: reads #t=42 / #t=1:05 / #chapter=2). `Params` draws the controls alone.
+- Any page: `<script type="module" src="tallao-stage/element"></script>` then `<tallao-stage src="scene.json" variant="portrait" autoplay loop start="2" params='{"traffic":800}'></tallao-stage>`. Attributes `shadow` (shadow root), `deeplink`, `progress-key`, `quiz="false"`; an `<img>` child is the poster until the scene loads (`tallao-stage frame scene.json --at end`).
+- Own actors: any Svelte component with props { p, size, base }; pass `actors={{ name: Component }}` and use `type: "name"`; for the CLI, `--actors module.js` (default export).

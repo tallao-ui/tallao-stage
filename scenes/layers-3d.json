@@ -1,0 +1,25 @@
+{
+  "$schema": "../schema/scene.v1.json",
+  "version": 1,
+  "title": "One scene, every layer",
+  "size": { "w": 1920, "h": 1080 },
+  "duration": 9,
+  "actors": [
+    { "id": "view", "type": "three", "props": {
+      "layers": ["scene.json", "evaluate(scene, t)", "Stage + actors", "Player · video · lesson"],
+      "explode": 0, "highlight": -1, "yaw": -35, "pitch": 18, "distance": 19,
+      "dots": 6000, "dotSpread": 11, "grid": false, "target": [0, 0, 0]
+    } },
+    { "id": "title", "type": "text", "props": { "x": 120, "y": 110, "text": "One scene, every layer", "size": 64, "weight": 700, "opacity": 0 } }
+  ],
+  "steps": [
+    { "at": 0, "dur": 0.8, "actor": "title", "to": { "opacity": 1 } },
+    { "at": 0.5, "dur": 3, "ease": "inOutCubic", "actor": "view", "to": { "explode": 1, "yaw": 25, "pitch": 26 } },
+    { "at": 3.8, "dur": 0.4, "actor": "view", "to": { "highlight": 1 } },
+    { "at": 5, "dur": 3, "ease": "inOutSine", "actor": "view", "to": { "yaw": 70, "distance": 13, "target": [0, 0.8, 0] } }
+  ],
+  "captions": [
+    { "at": 0, "until": 3.8, "text": "A lesson is data, a pure function of time, and what draws it." },
+    { "at": 3.8, "until": 9, "text": "evaluate(scene, t) gives every actor's props at second t." }
+  ]
+}

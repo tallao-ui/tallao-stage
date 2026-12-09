@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>tallao stage · lessons that play, scroll and record</title>
+    <meta name="description" content="Write an explainer once as JSON. It plays on a page, readers move its controls, and it records to video frame by frame. Svelte, a web component, three.js, Remotion and HyperFrames." />
+    <meta property="og:title" content="tallao stage" />
+    <meta property="og:description" content="Lessons written as data: they play, take readers' controls and record to MP4." />
+    <meta name="theme-color" content="#0d0b14" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- readable without JavaScript; the script replaces it with the scrolling version -->
+      <main style="max-width:40rem;margin:4rem auto;padding:0 1.5rem;font:18px/1.6 system-ui;color:#f6f2ff;background:#0d0b14">
+        <h1>tallao stage</h1>
+        <p>Lessons written as JSON that play on a page, take the reader's controls, and record to video frame by frame.</p>
+        <p><a href="playground.html" style="color:#c084fc">Open the playground</a> · <a href="https://github.com/tallao-ui/tallao-stage" style="color:#c084fc">GitHub</a></p>
+      </main>
+    </div>
+    <script type="module" src="./src/site/main.ts"></script>
+  </body>
+</html>

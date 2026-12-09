@@ -1,0 +1,21 @@
+{
+  // Sources import each other with .ts extensions, so Node runs the core tests as they are (type
+  // stripping) and Vite serves them unchanged. svelte-check type-checks everything (pnpm check).
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node", "svelte", "vite/client"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true
+  },
+  "include": ["src", "test", "examples"],
+  "exclude": ["dist", "node_modules"]
+}
