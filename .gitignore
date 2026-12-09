@@ -7,3 +7,4 @@ out/
 *.key
 .svelte-kit/
 pixels-out/
+ux/out/

@@ -2,6 +2,12 @@
 
 ## 0.1.0 (unreleased)
 
+- Site (2026-12-09), found by the tallao kit's `tallao ux`: the playground's bar and player reached
+  372px on a 320px phone (the cut select now shrinks), and the home page's code blocks scrolled
+  sideways without being reachable by keyboard (they wrap now). New `site-ux` CI job keeps the
+  three published pages at 0 errors (`ux/baseline.json`) once the published tallao ships `ux`;
+  `AGENTS.md` added; the skill measures the page a scene goes into.
+
 - 3D and other engines (2026-12-09): `three` actor (lazy, optional peer: layers, explode, highlight,
   point field, grid, glTF); the recorder waits for async actors; element API `scene`, `ready`,
   `seek()`, `duration`, `time`; `tallao-stage/remotion` (`TallaoStage`, `stageMetadata`) and the

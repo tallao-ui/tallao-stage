@@ -136,6 +136,7 @@
   }
   .play {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     align-content: start;
   }
@@ -148,12 +149,21 @@
     align-items: center;
     gap: 12px 20px;
   }
+  /* The cut names its size ("Landscape 1920×1080"): on a 320px phone the select must shrink, or
+     the bar and the player beside it reached 372px and the page scrolled sideways. */
   .bar label {
     display: flex;
     align-items: center;
+    min-width: 0;
+    max-width: 100%;
     gap: 10px;
     font-size: 0.9rem;
     color: #a59cb8;
+  }
+  select {
+    min-width: 0;
+    max-width: 100%;
+    text-overflow: ellipsis;
   }
   select,
   .seg button {

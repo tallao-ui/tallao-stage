@@ -25,6 +25,10 @@ Read `llms.txt` at the package root first: it has the whole format and every act
 8. **Controls (optional).** For a lesson the reader plays with, add `params` and `values` and use
    `{ "=": "…" }` props and `when` steps (see `scenes/cache-params.json`). Check frames at the
    extremes of every control: `frame --at <t> --param traffic=1000 --param cache=false`.
+9. **The page around it.** When the scene goes into a page (`<tallao-stage>` or `Player`), measure
+   that page with the tallao kit's `npx tallao ux --url <page>` (contrast, touch targets, overflow
+   at 320px, focus, reduced motion) and fix its errors. Frames check the scene; this checks the
+   page and the player's controls.
 
 ## Rules that keep scenes good
 
