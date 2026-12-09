@@ -14,7 +14,9 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    // the examples import the package by name; check them against the sources, not a build
+    "paths": { "tallao-stage": ["./src/index.ts"] }
   },
   "include": ["src", "test", "examples"],
   "exclude": ["dist", "node_modules"]

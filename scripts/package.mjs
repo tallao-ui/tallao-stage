@@ -9,8 +9,8 @@ const out = "dist/lib";
 await rm(out, { recursive: true, force: true });
 execFileSync(process.execPath, ["node_modules/@sveltejs/package/svelte-package.js", "-i", "src", "-o", out], { stdio: "inherit" });
 
-// the playground and the recorder's page are not part of the package
-for (const dir of ["demo", "render"]) await rm(join(out, dir), { recursive: true, force: true });
+// the playground, the project site and the recorder's page are not part of the package
+for (const dir of ["demo", "render", "site"]) await rm(join(out, dir), { recursive: true, force: true });
 
 const RELATIVE_TS = /((?:from|import)\s*\(?\s*["'])(\.\.?\/[^"']+?)\.ts(["'])/g;
 let files = 0;
