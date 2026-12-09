@@ -389,10 +389,13 @@ npx tallao-stage render lesson.json</code></pre>
   .card p {
     color: #cfc5ea;
   }
+  /* Wrapped, not scrolled: a block that scrolls sideways has to be a Tab stop to be readable by
+     keyboard, and on a phone most of these snippets would scroll. */
   pre {
     margin: 1rem 0 0;
     padding: 0.9rem 1rem;
-    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     background: rgb(23 19 31 / 0.92);
     border: 1px solid #3a3150;
     border-radius: 10px;

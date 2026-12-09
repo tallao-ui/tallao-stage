@@ -46,3 +46,39 @@ jobs:
           name: example-video
           path: out/
           retention-days: 7
+  # The published site (dist/, see pages.yml) measured in Chromium with the tallao kit's
+  # `tallao ux`: axe with contrast in dark and light, touch targets, sideways overflow at 320px, a
+  # focus ring on every Tab stop, reduced motion, text cut off when it runs 40% longer. Fails only
+  # when a page has more errors than ux/baseline.json accepts (all 0); the report is an artifact.
+  # Skipped, with a notice, until the published tallao ships the `ux` command.
+  site-ux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - id: has
+        run: |
+          if npx -y tallao@latest manifest --json | grep -q '"ux"'; then echo "ux=1" >> "$GITHUB_OUTPUT"
+          else echo "::notice::The published tallao has no ux command yet; the site check is skipped."; fi
+      - if: steps.has.outputs.ux == '1'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          rm -f dist/render.html
+          # The inspector in its own folder, so the project's lockfile stays as it is.
+          npm i --prefix "$RUNNER_TEMP/ux" --no-save --no-package-lock tallao@latest playwright-core axe-core
+          node "$RUNNER_TEMP/ux/node_modules/playwright-core/cli.js" install --with-deps chromium
+      - if: steps.has.outputs.ux == '1'
+        run: node "$RUNNER_TEMP/ux/node_modules/tallao/bin/tallao.mjs" ux --serve dist --url / --url /playground.html --url /element.html
+        env:
+          CI: "1"
+      - if: always() && steps.has.outputs.ux == '1'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-ux-report
+          path: ux/out/
+          if-no-files-found: ignore
