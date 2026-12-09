@@ -188,10 +188,11 @@ Done 2026-12-09, at the owner's request.
 
 1. [x] Create `tallao-ui/tallao-stage` (public, MIT); first commit and push (2026-12-09).
 2. [ ] **(owner)** Publish 0.1.0 to npm (the name `tallao-stage` was free on 2026-12-09; needs `npm login`).
-3. [ ] Run the CI workflow on GitHub (Ubuntu Chrome, Windows Edge). Pixel references are per
-       platform (`test/pixels/<platform>`); the first Linux run uploads its frames
-       (`pixels-ubuntu-latest`) to be reviewed and committed as `test/pixels/linux`.
-4. [ ] Site on GitHub Pages. Ready in `.github/workflows/pages.yml` (needs Settings → Pages → Source:
+3. [x] CI green on GitHub (Ubuntu Chrome, Windows Edge), 2026-12-09. Pixel references per platform
+       (`test/pixels/win32`, `test/pixels/linux`); two Linux runs were identical, and the Windows
+       runner matched the local references at 0%. A cold Windows runner needs ~40 s to start the
+       recorder page (the wait is now 120 s).
+4. [x] Site on GitHub Pages: https://tallao-ui.github.io/tallao-stage/ (2026-12-09). Ready in `.github/workflows/pages.yml` (needs Settings → Pages → Source:
        GitHub Actions). The build uses a relative base and copies `scenes/` next to it; checked at a
        subpath, voice included. Then link it from tallao and tallao-studio.
 5. [x] `"private"` dropped, version 0.1.0.
